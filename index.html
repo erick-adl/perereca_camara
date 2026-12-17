@@ -82,17 +82,23 @@
             background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
             border: 4px solid #dcfce7;
             box-shadow: 0 8px 0 #14532d, 0 15px 30px rgba(0, 0, 0, 0.4);
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
         }
 
-        .btn-play:hover {
+        .btn-play:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 10px 0 #14532d, 0 18px 32px rgba(0, 0, 0, 0.45);
         }
 
-        .btn-play:active {
+        .btn-play:active:not(:disabled) {
             transform: translateY(6px);
             box-shadow: 0 2px 0 #14532d, 0 5px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-play:disabled {
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+            animation: none !important;
         }
 
         .shake {
@@ -181,8 +187,8 @@
                             <span
                                 class="text-white text-xs sm:text-sm font-black tracking-wide uppercase drop-shadow">TESTOSTERONA:</span>
                             <span id="scoreText"
-                                class="text-yellow-300 text-sm sm:text-lg font-black tracking-wider drop-shadow">0
-                                / 1000</span>
+                                class="text-yellow-300 text-sm sm:text-lg font-black tracking-wider drop-shadow">0 /
+                                1000</span>
                         </div>
                         <div class="progress-track w-full h-4 sm:h-5 rounded-full overflow-hidden p-0.5">
                             <div id="progressBar" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
@@ -203,7 +209,6 @@
                         <span id="timerText"
                             class="text-white text-base sm:text-xl font-black font-mono tracking-tight leading-tight">00:00.00</span>
                     </div>
-                    <!-- Indicador de Vidas (3 batidas) -->
                     <div id="livesDisplay"
                         class="hud-badge rounded-2xl px-3 py-1 flex items-center gap-1 text-base sm:text-lg shadow">
                         <span>❤️</span><span>❤️</span><span>❤️</span>
@@ -243,8 +248,7 @@
             <div
                 class="bg-slate-900/80 backdrop-blur-sm border-2 border-yellow-300/80 text-white text-xs sm:text-sm font-black px-4 py-1.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
                 <span>📍</span>
-                <span id="landmarkToastText" class="text-yellow-300 tracking-wide uppercase">Rio de
-                    Janeiro</span>
+                <span id="landmarkToastText" class="text-yellow-300 tracking-wide uppercase">Rio de Janeiro</span>
             </div>
         </div>
 
@@ -295,8 +299,7 @@
                 </div>
                 <p
                     class="text-white font-bold text-sm sm:text-base bg-slate-900/65 px-4 py-1.5 rounded-full border border-sky-300/60 shadow-lg">
-                    Junte <span class="text-yellow-300">1000</span> de
-                    Testosterona no menor tempo!
+                    Junte <span class="text-yellow-300">1000</span> de Testosterona no menor tempo!
                 </p>
             </div>
 
@@ -305,10 +308,15 @@
                     class="bg-slate-900/70 backdrop-blur-sm border border-yellow-300/60 text-yellow-300 text-xs sm:text-sm font-black px-4 py-1 rounded-full shadow-lg tracking-wide">
                     <span id="bestTimeStart">RECORDE: --:--.--</span>
                 </div>
-                <button id="playBtn"
-                    class="btn-play pulse-btn text-white text-3xl sm:text-4xl font-black px-14 py-4 rounded-full tracking-wider uppercase cursor-pointer">
-                    PLAY
+                <button id="playBtn" disabled
+                    class="btn-play opacity-75 text-white text-2xl sm:text-4xl font-black px-12 sm:px-14 py-4 rounded-full tracking-wider uppercase">
+                    CARREGANDO...
                 </button>
+                <div id="loadingBarWrap"
+                    class="w-48 h-2 bg-slate-900/80 rounded-full overflow-hidden border border-white/25">
+                    <div id="loadingBarFill" class="h-full bg-yellow-400 transition-all duration-200"
+                        style="width: 0%;"></div>
+                </div>
                 <div
                     class="flex items-center justify-center gap-4 bg-slate-900/70 backdrop-blur-sm px-5 py-2 rounded-2xl border border-white/25 text-white text-xs sm:text-sm font-bold shadow-lg">
                     <div class="flex items-center gap-1.5">
@@ -335,8 +343,7 @@
             class="hidden absolute inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-slate-900 border-2 border-sky-400/70 rounded-3xl p-5 max-w-sm w-full shadow-2xl text-white">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-black text-yellow-300 tracking-wide">Fundo
-                        do Rio</h3>
+                    <h3 class="text-lg font-black text-yellow-300 tracking-wide">Fundo do Rio</h3>
                     <button id="closeBgModalBtn" type="button"
                         class="text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full p-1.5 transition cursor-pointer"
                         title="Fechar">
@@ -348,19 +355,18 @@
                     </button>
                 </div>
                 <p class="text-xs text-sky-200 mb-4 leading-relaxed">
-                    Envie uma foto personalizada ou use o arquivo padrão
-                    (<code class="text-amber-300">bg-rio.jpeg</code>) na
-                    mesma pasta do <code class="text-amber-300">index.html</code>.
+                    Envie uma foto personalizada ou use o arquivo padrão (<code
+                        class="text-amber-300">bg-rio.jpeg</code>) na mesma pasta do <code
+                        class="text-amber-300">index.html</code>.
                 </p>
 
                 <div class="flex flex-col gap-2.5 mb-5">
                     <div
                         class="flex items-center justify-between bg-slate-800/80 border border-white/10 rounded-2xl p-2.5">
                         <div class="min-w-0 pr-2">
-                            <div class="text-xs font-black text-white">Rio
-                                de Janeiro</div>
-                            <div class="text-[11px] text-sky-300">bg-rio.jpeg
-                                • <span id="bgStatus0" class="text-slate-400">Padrão</span></div>
+                            <div class="text-xs font-black text-white">Rio de Janeiro</div>
+                            <div class="text-[11px] text-sky-300">bg-rio.jpeg • <span id="bgStatus0"
+                                    class="text-slate-400">Padrão</span></div>
                         </div>
                         <label for="bgUpload0"
                             class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0 transition active:scale-95">
@@ -396,13 +402,11 @@
                 <h2 class="text-3xl sm:text-4xl font-black text-yellow-300 subtitle-stroke tracking-tight mb-1">
                     META ATINGIDA!
                 </h2>
-                <p class="text-sky-100 text-sm font-bold mb-5">1000 / 1000
-                    DE TESTOSTERONA</p>
+                <p class="text-sky-100 text-sm font-bold mb-5">1000 / 1000 DE TESTOSTERONA</p>
 
                 <div class="bg-slate-900/70 rounded-2xl p-4 border-2 border-sky-300/50 mb-6 flex flex-col gap-2">
                     <div>
-                        <div class="text-xs text-sky-300 font-bold uppercase tracking-wider">Tempo
-                            Final</div>
+                        <div class="text-xs text-sky-300 font-bold uppercase tracking-wider">Tempo Final</div>
                         <div id="finalTimeText" class="text-4xl font-black font-mono text-white tracking-tight">00:00.00
                         </div>
                     </div>
@@ -429,15 +433,13 @@
                 <h2 class="text-3xl sm:text-4xl font-black text-white subtitle-stroke tracking-tight mb-1">
                     GAME OVER
                 </h2>
-                <p class="text-rose-100 text-sm font-bold mb-5">Você bateu 3
-                    vezes!</p>
+                <p class="text-rose-100 text-sm font-bold mb-5">Você bateu 3 vezes!</p>
 
                 <div class="bg-slate-900/70 rounded-2xl p-4 border-2 border-rose-300/40 mb-6 flex flex-col gap-2">
                     <div>
-                        <div class="text-xs text-rose-200 font-bold uppercase tracking-wider">Testosterona
-                            Coletada</div>
-                        <div id="gameOverScoreText" class="text-3xl font-black text-yellow-300">0 /
-                            1000</div>
+                        <div class="text-xs text-rose-200 font-bold uppercase tracking-wider">Testosterona Coletada
+                        </div>
+                        <div id="gameOverScoreText" class="text-3xl font-black text-yellow-300">0 / 1000</div>
                     </div>
                     <div class="h-px bg-white/15 my-1"></div>
                     <div class="flex justify-between items-center text-sm font-bold px-2">
@@ -456,9 +458,12 @@
 
     <script>
         /**
-         * PERERECA CAMARA v5 - Single-Page Pseudo-3D Endless Runner
-         * Includes 3-lives system with Game Over screen, Copacabana wave boardwalk texture,
-         * and all sprite sheets integrated.
+         * PERERECA CAMARA - Single-Page Pseudo-3D Endless Runner
+         * Optimized for mobile & GitHub Pages:
+         * - Preloads all sprites & background before enabling PLAY (with fallback timeout)
+         * - Reduced boardwalk slices on mobile for smooth 60fps
+         * - Correct extension sprites/calcada.jpeg
+         * - Custom Game Over audio (sounds/gemido-whatsapp.mp3)
          */
 
         // ==========================================
@@ -482,6 +487,7 @@
             }
             toggleMute() {
                 this.muted = !this.muted;
+                if (this.muted) this.stopGameOver();
                 return this.muted;
             }
             playPickup(isBig = false) {
@@ -567,7 +573,6 @@
                 this.gameOverAudio.currentTime = 0;
                 this.gameOverAudio.play().catch(() => { });
             }
-
             stopGameOver() {
                 this.gameOverAudio.pause();
                 this.gameOverAudio.currentTime = 0;
@@ -607,6 +612,8 @@
         const gameOverScoreText = document.getElementById('gameOverScoreText');
         const gameOverTimeText = document.getElementById('gameOverTimeText');
         const playBtn = document.getElementById('playBtn');
+        const loadingBarWrap = document.getElementById('loadingBarWrap');
+        const loadingBarFill = document.getElementById('loadingBarFill');
         const replayBtn = document.getElementById('replayBtn');
         const retryBtn = document.getElementById('retryBtn');
         const finalTimeText = document.getElementById('finalTimeText');
@@ -622,13 +629,13 @@
         const COVER_ART_KEY = 'perereca_camara_cover_data_url';
 
         // ==========================================
-        // 2B. BACKGROUND & SPRITE SHEETS
+        // 2B. BACKGROUND, SPRITE SHEETS & PRELOADER
         // ==========================================
         const RIO_STAGES = [
             { id: 0, name: 'Rio de Janeiro', defaultSrc: 'bg-rio.jpeg', storageKey: 'perereca_bg_rio', minScore: 0 }
         ];
 
-        // Textura real da calçada (ondas de Copacabana)
+        // Textura real da calçada (extensão .jpeg conforme a pasta sprites/)
         const calcadaImg = new Image();
         calcadaImg.src = 'sprites/calcada.jpeg';
 
@@ -690,6 +697,42 @@
             img.onerror = () => { entry.loaded = false; };
             return entry;
         });
+
+        // Sistema de pré-carregamento antes de liberar o botão PLAY
+        const preloadList = [playerSheet, itemsSheet, scenerySheet, calcadaImg, ...rioBgState.map(s => s.img)];
+        let loadedAssets = 0;
+        let assetsUnlocked = false;
+
+        function unlockPlayButton() {
+            if (assetsUnlocked) return;
+            assetsUnlocked = true;
+            playBtn.disabled = false;
+            playBtn.textContent = 'PLAY';
+            playBtn.classList.remove('opacity-75', 'text-2xl', 'px-12');
+            playBtn.classList.add('pulse-btn', 'text-3xl', 'px-14');
+            if (loadingBarWrap) loadingBarWrap.classList.add('hidden');
+        }
+
+        function onAssetSettled() {
+            loadedAssets++;
+            const pct = Math.min(100, Math.round((loadedAssets / preloadList.length) * 100));
+            if (loadingBarFill) loadingBarFill.style.width = `${pct}%`;
+            if (loadedAssets >= preloadList.length) {
+                unlockPlayButton();
+            }
+        }
+
+        preloadList.forEach((img) => {
+            if (img.complete && img.naturalWidth > 0) {
+                onAssetSettled();
+            } else {
+                img.addEventListener('load', onAssetSettled, { once: true });
+                img.addEventListener('error', onAssetSettled, { once: true });
+            }
+        });
+
+        // Timeout de segurança caso alguma conexão móvel trave
+        setTimeout(unlockPlayButton, 10000);
 
         let lastStageIndex = -1;
         let landmarkToastTimer = null;
@@ -792,7 +835,7 @@
         let height = window.innerHeight;
 
         function resizeCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // leve no celular
             width = container.clientWidth;
             height = container.clientHeight;
             canvas.width = width * dpr;
@@ -803,7 +846,7 @@
         resizeCanvas();
 
         // Game state variables
-        let gameState = 'menu'; // 'menu', 'playing', 'finished', 'gameover'
+        let gameState = 'menu';
         let score = 0;
         let lives = MAX_HITS;
         let elapsedMs = 0;
@@ -952,7 +995,7 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (gameState === 'menu' && (e.code === 'Space' || e.code === 'Enter')) {
+            if (gameState === 'menu' && assetsUnlocked && (e.code === 'Space' || e.code === 'Enter')) {
                 e.preventDefault();
                 startGame();
                 return;
@@ -1326,8 +1369,8 @@
             ctx.lineTo(0, height);
             ctx.closePath();
             ctx.clip();
-            for (let i = 0; i < 16; i++) {
-                const z = (i + sandScroll) / 16;
+            for (let i = 0; i < 12; i++) {
+                const z = (i + sandScroll) / 12;
                 const p = project(0, z);
                 ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 250, 235, 0.14)' : 'rgba(168, 128, 65, 0.09)';
                 ctx.fillRect(0, p.y, p.roadLeft, 10 * p.scale);
@@ -1356,15 +1399,15 @@
             ctx.lineTo(bot.roadLeft + bot.roadWidth, height);
             ctx.closePath();
             ctx.clip();
-            for (let i = 0; i < 16; i++) {
-                const z = (i + sandScroll) / 16;
+            for (let i = 0; i < 12; i++) {
+                const z = (i + sandScroll) / 12;
                 const p = project(0, z);
                 ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)';
                 ctx.fillRect(p.roadLeft + p.roadWidth, p.y, width, 12 * p.scale);
             }
             ctx.restore();
 
-            // Calçadão em perspectiva com sprites/calcada.png
+            // Calçadão em perspectiva otimizado para celular
             const stoneBaseGrad = ctx.createLinearGradient(0, horizonY, 0, height);
             stoneBaseGrad.addColorStop(0, '#646970');
             stoneBaseGrad.addColorStop(0.5, '#4f545c');
@@ -1390,7 +1433,7 @@
             if (calcadaImg.complete && calcadaImg.naturalWidth > 0) {
                 const imgW = calcadaImg.naturalWidth;
                 const imgH = calcadaImg.naturalHeight;
-                const slices = 90;
+                const slices = width < 640 ? 22 : 36; // muito mais leve no celular!
                 const scrollSpeed = 2.6;
 
                 for (let i = 0; i < slices; i++) {
@@ -1399,7 +1442,7 @@
                     const p1 = project(0, z1);
                     const p2 = project(0, z2);
                     const dy = p1.y;
-                    const dh = Math.max(1, (p2.y - p1.y) + 1.2);
+                    const dh = Math.max(1, (p2.y - p1.y) + 1.5);
 
                     const v = ((z1 * 2.2) - (distance * scrollSpeed)) % 1;
                     const wrappedV = v < 0 ? v + 1 : v;
